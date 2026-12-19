@@ -110,11 +110,10 @@ Rename each value to:
 
 ### 6. Set the Values
 
-Double-click each of these values and set **Value data** to:
-
-`1`
+Double-click each of these values and set **Value data** to: `1`
 
 Select **OK** and repeat this for all four values.
+
 <img width="696" height="183" alt="image" src="https://github.com/user-attachments/assets/891e1cf0-8277-41b2-a173-6f590c2c554f" />
 
 ### 7. Continue With Setup

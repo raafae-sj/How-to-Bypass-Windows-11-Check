@@ -35,6 +35,8 @@ Type:
 
 `OOBE\BYPASSNRO`
 
+<img width="1392" height="303" alt="image" src="https://github.com/user-attachments/assets/25794217-52c4-498e-a06d-b64cc7d69a01" />
+
 Then press **Enter**.
 
 > **Note:** Microsoft has been phasing this shortcut out on newer builds. If it doesn't work, open Command Prompt (`Shift + F10`) and run this instead, then restart:

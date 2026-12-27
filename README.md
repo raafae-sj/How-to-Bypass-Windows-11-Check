@@ -1,140 +1,148 @@
 # Windows 11 Installation & Setup Guide
 
-A practical guide documenting Windows 11 installation methods for situations where the standard setup process requires a Microsoft account or where a PC does not meet the standard Windows 11 hardware requirements.
+A practical guide for installing Windows 11 on a PC that does not meet the standard requirements and for completing Windows setup without a Microsoft account.
 
-## Why I Made This
+## Why I made this
 
-When refurbishing, selling, or repairing PCs, customers may ask for Windows 11 to be installed on their machine.
+When refurbishing, selling or repairing PCs, customers may ask for Windows 11 to be installed on their machine.
 
-Sometimes a PC can have perfectly capable hardware but still be blocked by Windows 11's standard hardware requirements. In other situations, when preparing a PC for sale, I may need to complete Windows setup without linking my own Microsoft account to the machine so that the new owner can set up their own account.
+Sometimes a PC has perfectly capable hardware but is still blocked by Windows 11's hardware requirements. In other situations, when preparing a PC for sale, I need to complete Windows setup without linking my own Microsoft account to the machine, so the new owner can set up their own.
 
-I created this guide to document the installation and troubleshooting methods I use when preparing PCs for customers or personal projects.
+I wrote this guide to record the methods I use when preparing PCs for customers or for my own projects.
 
+## What's in this guide
+
+1. [Bypass the Microsoft account requirement](#1-bypass-the-microsoft-account-requirement)
+2. [Bypass the Windows 11 hardware check](#2-bypass-the-windows-11-hardware-check)
+3. [Example use case](#example-use-case)
+4. [What this project demonstrates](#what-this-project-demonstrates)
+
+You need Windows 11 installation media (a USB drive made with the Media Creation Tool or similar) to start either method.
 
 ---
 
-# How to Bypass Microsoft Login
+# 1. Bypass the Microsoft account requirement
 
-How to bypass the Microsoft Account login firstly…
+This lets Windows 11 setup continue with a local account. It is the one I use when preparing a PC for someone else.
 
-### 1. Boot into Windows 11 Setup
+### Step 1 — Boot into Windows 11 setup
 
-Start your PC with the Windows 11 installation media.
+Start the PC from the Windows 11 installation media.
 
-### 2. Open Command Prompt
+### Step 2 — Open Command Prompt
 
-At the Windows 11 setup screen, press:
-
-`Shift + F10`
+At the Windows 11 setup screen, press **Shift + F10**.
 
 This opens Command Prompt.
 
-### 3. Execute Bypass Command
+> On laptops where the function keys are shared, this may need **Fn + Shift + F10**.
+
+### Step 3 — Run the bypass command
 
 Type:
 
-`OOBE\BYPASSNRO`
+```text
+OOBE\BYPASSNRO
+```
 
-<img width="1392" height="303" alt="image" src="https://github.com/user-attachments/assets/25794217-52c4-498e-a06d-b64cc7d69a01" />
+![Command Prompt with OOBE\BYPASSNRO typed](screenshots/bypass-nro.png)
 
 Then press **Enter**.
 
-> **Note:** Microsoft has been phasing this shortcut out on newer builds. If it doesn't work, open Command Prompt (`Shift + F10`) and run this instead, then restart:
-> `reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f`
+> **Note:** Microsoft has been phasing this shortcut out on newer builds (it is removed in Windows 11 26H2). If it does not work, open Command Prompt (**Shift + F10**) and run this instead, then restart:
+>
+> ```text
+> reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f
+> ```
 
-### 4. Restart Setup
+### Step 4 — Restart setup
 
-The system will reboot and return to the Windows setup screen.
+The system reboots and returns to Windows setup.
 
-### 5. Proceed With Local Account
+### Step 5 — Choose a local account
 
-Choose the option to set up a local account instead of a Microsoft account.
+At the sign-in screen choose **I don't have internet**, then **Continue with limited setup**, and create a local account instead of a Microsoft account.
 
 ---
 
-# How to Bypass Windows 11 Check
+# 2. Bypass the Windows 11 hardware check
 
-How to bypass **"This PC doesn't meet system requirements"**…
+Use this when setup shows **"This PC can't run Windows 11"**:
 
-### 1. Open Command Prompt
+![Windows Setup: This PC can't run Windows 11](screenshots/pc-cannot-run-windows.png)
 
-When the Windows 11 setup says **"Choose operating system type"**, press:
+It writes values to the setup registry key that tell Windows setup to skip the TPM, Secure Boot, RAM and CPU checks.
 
-`Shift + F10`
+### Step 1 — Open Command Prompt
 
-The Command Prompt will open.
+When the Windows 11 setup says **"Choose operating system type"** (or on the warning screen), press **Shift + F10**.
 
-### 2. Open Registry Editor
+### Step 2 — Open Registry Editor
 
 Type:
 
-`regedit`
+```text
+regedit
+```
 
 Then press **Enter**.
 
-### 3. Create the LabConfig Key
+### Step 3 — Create the LabConfig key
 
 Go to:
 
-`HKEY_LOCAL_MACHINE > SYSTEM > Setup`
+```text
+HKEY_LOCAL_MACHINE\SYSTEM\Setup
+```
 
-Right-click **Setup** and select:
+Right-click **Setup**, choose **New → Key**, and call it:
 
-**New → Key**
-
-Call this:
-
-`LabConfig`
+```text
+LabConfig
+```
 
 Then press **Enter**.
 
-### 4. Create DWORD Values
+### Step 4 — Create the DWORD values
 
-In this folder, right-click in the blank area and select:
+In the `LabConfig` key, right-click in the blank area and choose **New → DWORD (32-bit) Value**. Create **four** of them and rename them to exactly:
 
-**New → DWORD (32-bit) Value**
+| Value name | What it bypasses |
+|---|---|
+| `BypassTPMCheck` | TPM 2.0 requirement |
+| `BypassCPUCheck` | Supported CPU list |
+| `BypassRAMCheck` | 4 GB RAM requirement |
+| `BypassSecureBootCheck` | Secure Boot requirement |
 
-Create **four** of these.
+> The names must match exactly. `BypassCPU` on its own is ignored by Windows — it must be `BypassCPUCheck`.
 
-### 5. Rename the Values
+### Step 5 — Set each value to 1
 
-Rename each value to:
+Double-click each value, set **Value data** to `1` and select **OK**. Repeat for all four values.
 
-`BypassTPMCheck`
+![LabConfig values set to 1](screenshots/labconfig-values.png)
 
-`BypassCPU`
+The finished key should look like this:
 
-`BypassRAMCheck`
+![Registry Editor showing the LabConfig key and its four values](screenshots/windows-11-setup.png)
 
-`BypassSecureBootCheck`
+### Step 6 — Continue with setup
 
-### 6. Set the Values
-
-Double-click each of these values and set **Value data** to: `1`
-
-Select **OK** and repeat this for all four values.
-
-<img width="696" height="183" alt="image" src="https://github.com/user-attachments/assets/891e1cf0-8277-41b2-a173-6f590c2c554f" />
-
-### 7. Continue With Setup
-
-You can now safely close the Registry Editor and continue with the Windows setup.
+Close Registry Editor, go back to the setup window and continue (choose **Back**, then step forward again) so the checks run with the new values in place.
 
 ---
 
-# Example Use Case
-
-A typical situation where I may use this process:
+# Example use case
 
 **Customer → PC repair/refurbishment → Windows 11 requested → hardware/setup restriction → troubleshoot installation → prepare PC for handover**
 
-For a PC being sold, the aim is to leave the machine ready for the customer to complete their own setup rather than connecting the machine to my personal Microsoft account.
+For a PC being sold, the aim is to leave the machine ready for the customer to complete their own setup, rather than connecting it to my Microsoft account.
 
-For older hardware, I would also check the machine's specifications and compatibility before deciding whether an unsupported Windows 11 installation is appropriate.
+For older hardware, I also check the machine's specifications and compatibility before deciding whether an unsupported Windows 11 installation is appropriate.
 
 ---
 
-## What This Project Demonstrates
+## What this project demonstrates
 
 This project documents practical Windows installation and troubleshooting techniques, including:
 
@@ -149,3 +157,7 @@ This project documents practical Windows installation and troubleshooting techni
 * PC refurbishment
 * Preparing PCs for customers
 * Troubleshooting installation restrictions
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
